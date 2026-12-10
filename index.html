@@ -1,0 +1,1341 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Cartão Fidelidade Digital</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+      :root {
+        --bg: #f2f6f4;
+        --surface: #ffffff;
+        --surface-2: #e9f1ed;
+        --ink: #152420;
+        --muted: #5d6f68;
+        --line: #d9e4de;
+        --brand: #0b7a5c;
+        --brand-strong: #075c45;
+        --brand-soft: #dff2ea;
+        --accent: #e8930c;
+        --accent-soft: #fdf0da;
+        --danger: #c0392b;
+        --danger-soft: #fbe9e6;
+        --wa: #1faa55;
+        --radius: 16px;
+        --shadow: 0 1px 2px rgba(16, 42, 34, .06), 0 8px 24px rgba(16, 42, 34, .06);
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d1512;
+          --surface: #16211d;
+          --surface-2: #1d2b26;
+          --ink: #e7f1ec;
+          --muted: #9db3aa;
+          --line: #2a3b34;
+          --brand: #2fbf95;
+          --brand-strong: #5fd3ae;
+          --brand-soft: #17382d;
+          --accent: #f2a93b;
+          --accent-soft: #3a2c12;
+          --danger: #e5735f;
+          --danger-soft: #3c1f1a;
+          --wa: #2fbf71;
+          --shadow: 0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.3);
+          color-scheme: dark;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.45;
+        padding-bottom: calc(92px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      body.no-tabs { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      button { font: inherit; cursor: pointer; }
+      input, select, textarea { font: inherit; color: var(--ink); }
+      a { color: var(--brand-strong); }
+      .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+      h1, h2, h3 { margin: 0; line-height: 1.2; }
+      p { margin: 0; }
+      .muted { color: var(--muted); }
+      .small { font-size: .85rem; }
+
+      /* ---------- Header ---------- */
+      header.topbar {
+        position: sticky; top: 0; z-index: 30;
+        background: color-mix(in srgb, var(--bg) 88%, transparent);
+        backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--line);
+      }
+      .topbar-in { display: flex; align-items: center; gap: 10px; padding: 12px 0; }
+      .store-badge {
+        width: 40px; height: 40px; border-radius: 12px; flex: none;
+        background: var(--brand); color: #fff; display: grid; place-items: center;
+      }
+      .store-badge svg { width: 22px; height: 22px; }
+      .topbar .titles { flex: 1; min-width: 0; }
+      .topbar .titles strong { display: block; font-size: 1.02rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .profile-chip {
+        display: inline-flex; align-items: center; gap: 5px;
+        font-size: .72rem; font-weight: 700; letter-spacing: .02em;
+        background: var(--brand-soft); color: var(--brand-strong);
+        padding: 2px 8px; border-radius: 999px; margin-top: 2px;
+      }
+      .btn-switch {
+        flex: none; border: 1px solid var(--line); background: var(--surface);
+        color: var(--ink); border-radius: 999px; padding: 8px 14px; font-weight: 700; font-size: .85rem;
+        min-height: 40px;
+      }
+
+      /* ---------- Profile chooser ---------- */
+      .chooser { padding: 40px 0 24px; }
+      .chooser .mark {
+        width: 60px; height: 60px; border-radius: 18px; background: var(--brand); color: #fff;
+        display: grid; place-items: center; margin-bottom: 18px;
+      }
+      .chooser .mark svg { width: 32px; height: 32px; }
+      .chooser h1 { font-size: 1.7rem; font-weight: 800; letter-spacing: -.01em; }
+      .chooser .lead { color: var(--muted); margin-top: 8px; max-width: 46ch; }
+      .profile-options { display: grid; gap: 14px; margin-top: 26px; }
+      @media (min-width: 560px) { .profile-options { grid-template-columns: 1fr 1fr; } }
+      .profile-card {
+        text-align: left; border: 1.5px solid var(--line); background: var(--surface);
+        border-radius: 20px; padding: 20px; box-shadow: var(--shadow); width: 100%;
+        display: flex; flex-direction: column; gap: 8px; min-height: 44px;
+      }
+      .profile-card:active { transform: scale(.99); }
+      .profile-card .ic {
+        width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center;
+        background: var(--brand-soft); color: var(--brand-strong);
+      }
+      .profile-card .ic svg { width: 24px; height: 24px; }
+      .profile-card strong { font-size: 1.15rem; }
+      .profile-card span { color: var(--muted); font-size: .92rem; }
+      .profile-card .go { color: var(--brand-strong); font-weight: 800; font-size: .9rem; margin-top: 4px; }
+
+      /* ---------- Generic ---------- */
+      main { padding: 18px 0 8px; }
+      section.tab { display: none; }
+      section.tab.active { display: block; }
+      .card {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
+      }
+      .stack { display: grid; gap: 14px; }
+      .sec-title { font-size: 1.05rem; font-weight: 800; margin-bottom: 4px; }
+      .sec-sub { color: var(--muted); font-size: .9rem; }
+      .field { display: grid; gap: 6px; }
+      .field label { font-size: .82rem; font-weight: 700; color: var(--muted); }
+      .field input, .field select, .field textarea {
+        border: 1px solid var(--line); background: var(--surface); border-radius: 12px;
+        padding: 10px 12px; width: 100%; min-height: 44px;
+      }
+      .field textarea { min-height: 84px; resize: vertical; }
+      .field input:focus, .field select:focus, .field textarea:focus {
+        outline: 2px solid var(--brand); outline-offset: 0; border-color: var(--brand);
+      }
+      .grid-2 { display: grid; gap: 12px; }
+      @media (min-width: 560px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+      .btn {
+        border: 0; border-radius: 12px; padding: 10px 16px; font-weight: 800;
+        background: var(--brand); color: #fff; min-height: 46px;
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        text-decoration: none; font-size: .95rem;
+      }
+      .btn:active { transform: scale(.98); }
+      .btn[disabled] { opacity: .45; cursor: not-allowed; transform: none; }
+      .btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+      .btn.soft { background: var(--brand-soft); color: var(--brand-strong); }
+      .btn.accent { background: var(--accent); color: #231600; }
+      .btn.wa { background: var(--wa); color: #fff; }
+      .btn.danger { background: var(--danger-soft); color: var(--danger); }
+      .btn.sm { min-height: 38px; padding: 7px 12px; font-size: .85rem; border-radius: 10px; }
+      .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+      .btn-row > * { flex: 1; }
+      .empty {
+        border: 1.5px dashed var(--line); border-radius: var(--radius);
+        padding: 22px 16px; text-align: center; color: var(--muted); background: var(--surface);
+      }
+      .empty strong { color: var(--ink); display: block; margin-bottom: 4px; font-size: 1rem; }
+
+      /* ---------- Stamp card ---------- */
+      .stamp-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+      .stamp {
+        width: 38px; height: 38px; border-radius: 50%; flex: none;
+        border: 2px dashed var(--line); display: grid; place-items: center;
+        color: var(--muted); font-size: .72rem; font-weight: 800;
+      }
+      .stamp.on {
+        border-style: solid; border-color: var(--brand); background: var(--brand); color: #fff;
+      }
+      .stamp.on svg { width: 18px; height: 18px; }
+      .stamp.reward { border-color: var(--accent); color: var(--accent); }
+      .progress-line { font-weight: 700; }
+      .progress-line b { color: var(--brand-strong); }
+
+      /* ---------- Customer rows ---------- */
+      .row-list { display: grid; gap: 8px; }
+      .client-row {
+        display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+        padding: 10px 12px; min-height: 58px; color: var(--ink);
+      }
+      .client-row.selected { border-color: var(--brand); background: var(--brand-soft); }
+      .avatar {
+        width: 40px; height: 40px; border-radius: 50%; flex: none;
+        background: var(--surface-2); color: var(--brand-strong);
+        display: grid; place-items: center; font-weight: 800; font-size: .95rem;
+      }
+      .client-row .info { flex: 1; min-width: 0; }
+      .client-row .info strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .98rem; }
+      .client-row .info span { color: var(--muted); font-size: .8rem; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .pill {
+        flex: none; font-size: .75rem; font-weight: 800; padding: 4px 9px; border-radius: 999px;
+        background: var(--surface-2); color: var(--muted);
+      }
+      .pill.ready { background: var(--accent-soft); color: var(--accent); }
+      .pill.away { background: var(--danger-soft); color: var(--danger); }
+      .pager { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+      .pager .count { color: var(--muted); font-size: .85rem; font-weight: 600; margin-right: auto; }
+      .pager .btn { flex: none; }
+
+      /* ---------- Movements ---------- */
+      .mov-list { display: grid; }
+      .mov {
+        display: flex; gap: 10px; padding: 10px 2px; border-bottom: 1px solid var(--line);
+        align-items: baseline;
+      }
+      .mov:last-child { border-bottom: 0; }
+      .mov .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--brand); flex: none; position: relative; top: -1px; }
+      .mov.neg .dot { background: var(--danger); }
+      .mov.camp .dot { background: var(--accent); }
+      .mov .body { flex: 1; min-width: 0; }
+      .mov .body strong { font-size: .92rem; display: block; }
+      .mov .body span { color: var(--muted); font-size: .8rem; }
+      .mov .delta { font-weight: 800; font-size: .9rem; flex: none; }
+      .mov .delta.pos { color: var(--brand-strong); }
+      .mov .delta.neg { color: var(--danger); }
+      .mov.undone { opacity: .5; }
+      .mov.undone .body strong { text-decoration: line-through; }
+
+      /* ---------- Chips / filters ---------- */
+      .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+      .chip {
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+        border-radius: 999px; padding: 8px 14px; font-weight: 700; font-size: .85rem; min-height: 38px;
+      }
+      .chip.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+      /* ---------- Campaigns ---------- */
+      .camp-head { display: flex; gap: 12px; align-items: flex-start; }
+      .camp-head .ic {
+        width: 42px; height: 42px; border-radius: 12px; flex: none;
+        background: var(--accent-soft); color: var(--accent); display: grid; place-items: center;
+      }
+      .camp-head .ic svg { width: 22px; height: 22px; }
+      .camp-list { display: grid; gap: 8px; margin-top: 12px; }
+      .camp-row {
+        display: flex; align-items: center; gap: 10px;
+        border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px;
+      }
+      .camp-row .info { flex: 1; min-width: 0; }
+      .camp-row .info strong { display: block; font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .camp-row .info span { color: var(--muted); font-size: .78rem; }
+
+      /* ---------- Plans ---------- */
+      .plan { border: 1.5px solid var(--line); border-radius: var(--radius); padding: 18px; background: var(--surface); }
+      .plan.pro { border-color: var(--brand); }
+      .plan .price { font-size: 1.5rem; font-weight: 800; margin: 6px 0; }
+      .plan .price small { font-size: .85rem; color: var(--muted); font-weight: 600; }
+      .plan ul { margin: 10px 0 0; padding-left: 18px; color: var(--muted); font-size: .9rem; display: grid; gap: 4px; }
+      .tag {
+        display: inline-block; font-size: .7rem; font-weight: 800; letter-spacing: .04em;
+        text-transform: uppercase; background: var(--brand-soft); color: var(--brand-strong);
+        padding: 3px 8px; border-radius: 999px;
+      }
+
+      /* ---------- Client card view ---------- */
+      .loyalty-card {
+        border-radius: 22px; padding: 22px; color: #fff; position: relative; overflow: hidden;
+        background: linear-gradient(135deg, var(--brand-strong), var(--brand) 55%, #0e9271);
+        box-shadow: var(--shadow);
+      }
+      @media (prefers-color-scheme: dark) {
+        .loyalty-card { background: linear-gradient(135deg, #0a4a38, #0b7a5c 55%, #0e9271); }
+      }
+      .loyalty-card .lc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+      .loyalty-card .lc-store { font-weight: 800; font-size: 1.15rem; }
+      .loyalty-card .lc-name { opacity: .85; font-size: .9rem; margin-top: 2px; }
+      .loyalty-card .stamp { border-color: rgba(255,255,255,.45); color: rgba(255,255,255,.75); }
+      .loyalty-card .stamp.on { background: #fff; border-color: #fff; color: var(--brand-strong); }
+      .loyalty-card .stamp.reward { border-color: var(--accent); color: var(--accent); }
+      .loyalty-card .lc-msg { font-weight: 700; font-size: 1.02rem; margin-top: 10px; }
+      .loyalty-card .lc-sub { opacity: .85; font-size: .85rem; margin-top: 2px; }
+      .viral-footer { text-align: center; color: var(--muted); font-size: .82rem; margin-top: 18px; }
+
+      /* ---------- Tab bar ---------- */
+      nav.tabbar {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+        background: color-mix(in srgb, var(--surface) 94%, transparent);
+        backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+        border-top: 1px solid var(--line);
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      .tabbar-in { max-width: 760px; margin: 0 auto; display: flex; }
+      .tabbar button {
+        flex: 1; background: none; border: 0; color: var(--muted);
+        display: flex; flex-direction: column; align-items: center; gap: 3px;
+        padding: 9px 4px 7px; font-size: .72rem; font-weight: 700; min-height: 56px;
+      }
+      .tabbar button svg { width: 22px; height: 22px; }
+      .tabbar button.on { color: var(--brand-strong); }
+
+      /* ---------- Toast ---------- */
+      #toast {
+        position: fixed; left: 50%; transform: translateX(-50%) translateY(20px);
+        bottom: calc(96px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        background: var(--ink); color: var(--bg); padding: 11px 18px; border-radius: 999px;
+        font-weight: 700; font-size: .9rem; opacity: 0; pointer-events: none;
+        transition: opacity .25s, transform .25s; z-index: 60; max-width: calc(100vw - 32px);
+        text-align: center; box-shadow: var(--shadow);
+      }
+      #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+      .hidden { display: none !important; }
+      .divider { height: 1px; background: var(--line); margin: 14px 0; }
+      .qr-box { display: grid; place-items: center; padding: 10px 0 2px; }
+      .qr-box > div { background: #fff; padding: 10px; border-radius: 12px; border: 1px solid var(--line); }
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ================= PERFIL ================= -->
+    <div id="chooser" class="wrap chooser hidden">
+      <div class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19"/><path d="M6 15h4"/></svg>
+      </div>
+      <h1>Cartão Fidelidade Digital</h1>
+      <p class="lead">O cartão de papel virou digital: o cliente acumula selos sem baixar aplicativo e a sua loja faz ele voltar. Quem está usando agora?</p>
+      <div class="profile-options">
+        <button class="profile-card" id="chooseMerchant" type="button">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 4.6 3.8A1 1 0 0 1 5.56 3h12.88a1 1 0 0 1 .96.8L21 9.5"/><path d="M3 9.5h18V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/><path d="M9 21v-6h6v6"/></svg></span>
+          <strong>Sou Lojista</strong>
+          <span>Carimbe selos no balcão, veja seus clientes, envie campanhas e configure a loja.</span>
+          <span class="go">Entrar no painel →</span>
+        </button>
+        <button class="profile-card" id="chooseCustomer" type="button">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19"/><path d="m15.5 15.2 1 1.7 1.9.3-1.4 1.3.35 1.9-1.85-1-1.85 1 .35-1.9-1.4-1.3 1.9-.3Z"/></svg></span>
+          <strong>Sou Cliente</strong>
+          <span>Veja quantos selos você já juntou e quanto falta para o seu prêmio — sem baixar nada.</span>
+          <span class="go">Ver meu cartão →</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ================= APP ================= -->
+    <div id="app" class="hidden">
+      <header class="topbar">
+        <div class="wrap topbar-in">
+          <div class="store-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 4.6 3.8A1 1 0 0 1 5.56 3h12.88a1 1 0 0 1 .96.8L21 9.5"/><path d="M3 9.5h18V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/><path d="M9 21v-6h6v6"/></svg>
+          </div>
+          <div class="titles">
+            <strong id="hdrStoreName">Minha Loja</strong>
+            <span class="profile-chip" id="hdrProfile">Lojista</span>
+          </div>
+          <button class="btn-switch" id="switchProfile" type="button">Trocar perfil</button>
+        </div>
+      </header>
+
+      <main class="wrap">
+        <!-- ========== BALCÃO ========== -->
+        <section class="tab" id="tab-balcao">
+          <div class="stack">
+            <div>
+              <h2 class="sec-title">Balcão</h2>
+              <p class="sec-sub">Atendimento em segundos: ache o cliente, carimbe e pronto.</p>
+            </div>
+
+            <div id="balcaoDetail"></div>
+
+            <div class="card">
+              <h3 class="sec-title" style="font-size:.98rem">Quem está no balcão?</h3>
+              <p class="sec-sub" style="margin-bottom:12px">Toque em um cliente para abrir o cartão dele aqui em cima. Toque de novo no mesmo cliente para fechar.</p>
+              <div class="field" style="margin-bottom:12px">
+                <input type="search" id="balcaoSearch" placeholder="Buscar por nome ou celular…" autocomplete="off" />
+              </div>
+              <div id="quemList"></div>
+              <div class="divider"></div>
+              <form id="quickAddForm" class="stack" style="gap:10px">
+                <strong style="font-size:.92rem">Cliente novo? Cadastre na hora:</strong>
+                <div class="grid-2">
+                  <div class="field"><label for="qaName">Nome</label><input id="qaName" required placeholder="Ex.: Maria Silva" /></div>
+                  <div class="field"><label for="qaPhone">Celular (WhatsApp)</label><input id="qaPhone" required inputmode="tel" placeholder="Ex.: 11 98765-4321" /></div>
+                </div>
+                <button class="btn soft" type="submit">Cadastrar e abrir cartão</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <h3 class="sec-title" style="font-size:.98rem">Movimentações recentes</h3>
+              <div id="balcaoMovs"></div>
+              <div class="pager" id="balcaoMovPager"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== CLIENTES ========== -->
+        <section class="tab" id="tab-clientes">
+          <div class="stack">
+            <div>
+              <h2 class="sec-title">Clientes</h2>
+              <p class="sec-sub">Seu mini-CRM: quem voltou, quem sumiu e quem já pode resgatar.</p>
+            </div>
+
+            <div class="field">
+              <input type="search" id="clientSearch" placeholder="Buscar por nome ou celular…" autocomplete="off" />
+            </div>
+            <div class="chips" id="clientFilters">
+              <button class="chip on" type="button" data-filter="todos">Todos</button>
+              <button class="chip" type="button" data-filter="sumidos">Sumidos há 30+ dias</button>
+              <button class="chip" type="button" data-filter="aniversario">Aniversariantes (7 dias)</button>
+              <button class="chip" type="button" data-filter="premio">Prêmio pronto</button>
+            </div>
+
+            <div>
+              <div class="row-list" id="clientList"></div>
+              <div class="pager" id="clientPager"></div>
+            </div>
+
+            <div id="clientDetail"></div>
+
+            <div class="card">
+              <h3 class="sec-title" style="font-size:.98rem">Histórico de movimentações</h3>
+              <div id="clientesMovs"></div>
+              <div class="pager" id="clientesMovPager"></div>
+            </div>
+
+            <div class="card">
+              <h3 class="sec-title" style="font-size:.98rem">Cadastrar cliente</h3>
+              <form id="addClientForm" class="stack" style="gap:12px; margin-top:10px">
+                <div class="grid-2">
+                  <div class="field"><label for="acName">Nome *</label><input id="acName" required placeholder="Nome completo" /></div>
+                  <div class="field"><label for="acPhone">Celular (WhatsApp) *</label><input id="acPhone" required inputmode="tel" placeholder="Ex.: 11 98765-4321" /></div>
+                </div>
+                <div class="field"><label for="acBday">Aniversário (opcional)</label><input id="acBday" type="date" /></div>
+                <button class="btn" type="submit">Cadastrar cliente</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== CAMPANHAS ========== -->
+        <section class="tab" id="tab-campanhas">
+          <div class="stack">
+            <div>
+              <h2 class="sec-title">Campanhas</h2>
+              <p class="sec-sub">Mensagens prontas para trazer o cliente de volta. O envio abre a conversa no WhatsApp de cada cliente.</p>
+            </div>
+            <div id="campaignList" class="stack"></div>
+          </div>
+        </section>
+
+        <!-- ========== MEU CARTÃO (cliente) ========== -->
+        <section class="tab" id="tab-cartao">
+          <div class="stack">
+            <div>
+              <h2 class="sec-title">Meu cartão</h2>
+              <p class="sec-sub">Digite o celular que você usa na loja para ver seus selos. Não precisa baixar aplicativo nenhum.</p>
+            </div>
+            <form id="lookupForm" class="card stack" style="gap:12px">
+              <div class="field">
+                <label for="lookupPhone">Seu celular (WhatsApp)</label>
+                <input id="lookupPhone" inputmode="tel" required placeholder="Ex.: 11 98765-4321" />
+              </div>
+              <button class="btn" type="submit">Ver meu cartão</button>
+            </form>
+            <div id="myCard"></div>
+            <p class="viral-footer">Quer um sistema de fidelidade como este na sua loja? Conheça o Cartão Fidelidade Digital.</p>
+          </div>
+        </section>
+
+        <!-- ========== LOJA ========== -->
+        <section class="tab" id="tab-loja">
+          <div class="stack">
+            <div>
+              <h2 class="sec-title">Loja</h2>
+              <p class="sec-sub">Regra do programa, recompensa, QR Code do balcão e planos.</p>
+            </div>
+
+            <form class="card stack" id="storeForm" style="gap:12px">
+              <h3 class="sec-title" style="font-size:.98rem">Configurações do programa</h3>
+              <div class="field"><label for="stName">Nome da loja</label><input id="stName" required /></div>
+              <div class="field">
+                <label for="stRule">Como o cliente ganha</label>
+                <select id="stRule">
+                  <option value="selos">1 selo por visita</option>
+                  <option value="pontos">Pontos por valor gasto</option>
+                </select>
+              </div>
+              <div class="grid-2">
+                <div class="field" id="stAmountWrap"><label for="stAmount">A cada R$ gastos = 1 ponto</label><input id="stAmount" type="number" min="1" step="1" /></div>
+                <div class="field"><label for="stNeeded" id="stNeededLabel">Selos para o prêmio</label><input id="stNeeded" type="number" min="1" max="30" step="1" required /></div>
+              </div>
+              <div class="field"><label for="stReward">Recompensa</label><input id="stReward" required placeholder="Ex.: 1 café expresso grátis" /></div>
+              <div class="field"><label for="stUrl">URL pública do seu cartão (para o QR Code do balcão)</label><input id="stUrl" type="url" placeholder="https://…" /></div>
+              <button class="btn" type="submit">Salvar configurações</button>
+            </form>
+
+            <div class="card">
+              <h3 class="sec-title" style="font-size:.98rem">QR Code do balcão</h3>
+              <p class="sec-sub">Imprima e deixe no caixa: o cliente aponta a câmera e abre o próprio cartão, sem baixar nada.</p>
+              <div id="qrArea"></div>
+            </div>
+
+            <div class="card">
+              <h3 class="sec-title" style="font-size:.98rem">Seu plano</h3>
+              <p class="sec-sub" id="planUsage"></p>
+              <div class="divider"></div>
+              <div class="grid-2">
+                <div class="plan">
+                  <span class="tag">Básico</span>
+                  <div class="price">R$ 49–79<small>/mês</small></div>
+                  <ul>
+                    <li>Cartão de fidelidade ilimitado</li>
+                    <li>Até 300 clientes cadastrados</li>
+                    <li>QR Code para o balcão</li>
+                  </ul>
+                </div>
+                <div class="plan pro">
+                  <span class="tag">Pro</span>
+                  <div class="price">R$ 129–199<small>/mês</small></div>
+                  <ul>
+                    <li>Clientes ilimitados</li>
+                    <li>Automações de WhatsApp (aniversário e resgate de sumidos)</li>
+                    <li>Pesquisa de satisfação (NPS)</li>
+                    <li>Suporte prioritário</li>
+                  </ul>
+                </div>
+              </div>
+              <p class="small muted" style="margin-top:12px">Pacotes adicionais de mensagens de WhatsApp disponíveis para campanhas ativas.</p>
+            </div>
+
+            <div class="card">
+              <h3 class="sec-title" style="font-size:.98rem">Seus dados</h3>
+              <p class="sec-sub">Clientes, selos, movimentações e configurações ficam salvos neste navegador. Exporte uma cópia de segurança quando quiser.</p>
+              <div class="btn-row" style="margin-top:12px">
+                <button class="btn ghost" id="exportBtn" type="button">Exportar dados (JSON)</button>
+                <button class="btn danger" id="wipeBtn" type="button">Apagar todos os dados</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <nav class="tabbar" id="tabbar">
+        <div class="tabbar-in">
+          <button type="button" data-tab="balcao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v1"/><rect x="2.5" y="7" width="19" height="4" rx="1"/><path d="M12 11v3"/><path d="M5 11v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9"/></svg>Balcão</button>
+          <button type="button" data-tab="clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M3.5 20c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 15.4c1.5.7 2.4 2.1 2.7 4.1"/></svg>Clientes</button>
+          <button type="button" data-tab="campanhas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 14-5v12L3 13v-2Z"/><path d="M7 13v5a1.5 1.5 0 0 0 3 0v-4"/><path d="M17 8.5a4 4 0 0 1 0 7"/></svg>Campanhas</button>
+          <button type="button" data-tab="loja"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 4.6 3.8A1 1 0 0 1 5.56 3h12.88a1 1 0 0 1 .96.8L21 9.5"/><path d="M3 9.5h18V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z"/><path d="M9 21v-6h6v6"/></svg>Loja</button>
+        </div>
+      </nav>
+    </div>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      "use strict";
+      /* ================= Estado (localStorage) ================= */
+      var LS_KEY = "cfd_state_v1";
+      var LS_PROFILE = "cfd_profile";
+      var LS_PHONE = "cfd_client_phone";
+
+      function defaultState() {
+        return {
+          store: {
+            name: "Minha Loja",
+            ruleType: "selos",
+            amountPerPoint: 20,
+            stampsNeeded: 10,
+            rewardName: "1 café expresso grátis",
+            publicUrl: ""
+          },
+          customers: [],
+          movements: []
+        };
+      }
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(LS_KEY);
+          if (!raw) return defaultState();
+          var s = JSON.parse(raw);
+          var d = defaultState();
+          s.store = Object.assign(d.store, s.store || {});
+          s.customers = Array.isArray(s.customers) ? s.customers : [];
+          s.movements = Array.isArray(s.movements) ? s.movements : [];
+          return s;
+        } catch (e) { return defaultState(); }
+      }
+      var state = loadState();
+      function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} }
+
+      /* ================= Utilidades ================= */
+      function el(id) { return document.getElementById(id); }
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+      function digits(p) { return String(p || "").replace(/\D/g, ""); }
+      function waNumber(p) {
+        var d = digits(p);
+        if (d.length === 10 || d.length === 11) d = "55" + d;
+        return d;
+      }
+      function waLink(phone, msg) {
+        return "https://wa.me/" + waNumber(phone) + "?text=" + encodeURIComponent(msg);
+      }
+      function fmtPhone(p) {
+        var d = digits(p);
+        if (d.length === 11) return "(" + d.slice(0, 2) + ") " + d.slice(2, 7) + "-" + d.slice(7);
+        if (d.length === 10) return "(" + d.slice(0, 2) + ") " + d.slice(2, 6) + "-" + d.slice(6);
+        return p || "";
+      }
+      function fmtDate(ts) {
+        if (!ts) return "—";
+        return new Date(ts).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
+      }
+      function fmtDateTime(ts) {
+        if (!ts) return "—";
+        var d = new Date(ts);
+        return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) + " às " +
+          d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+      }
+      function fmtBday(b) {
+        if (!b) return null;
+        var p = b.split("-");
+        return p.length === 3 ? p[2] + "/" + p[1] : b;
+      }
+      function daysSince(ts) {
+        if (!ts) return Infinity;
+        return Math.floor((Date.now() - ts) / 86400000);
+      }
+      function daysUntilBirthday(b) {
+        if (!b) return null;
+        var p = b.split("-");
+        if (p.length !== 3) return null;
+        var now = new Date();
+        var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        var next = new Date(now.getFullYear(), +p[1] - 1, +p[2]);
+        if (next < today) next = new Date(now.getFullYear() + 1, +p[1] - 1, +p[2]);
+        return Math.round((next - today) / 86400000);
+      }
+      function initials(name) {
+        var parts = String(name || "?").trim().split(/\s+/);
+        return (parts[0].charAt(0) + (parts.length > 1 ? parts[parts.length - 1].charAt(0) : "")).toUpperCase();
+      }
+      function unit() { return state.store.ruleType === "pontos" ? "ponto" : "selo"; }
+      function unitPlural(n) { return n === 1 ? unit() : unit() + "s"; }
+      function customerById(id) {
+        for (var i = 0; i < state.customers.length; i++) if (state.customers[i].id === id) return state.customers[i];
+        return null;
+      }
+      function findByPhone(phone) {
+        var d = digits(phone);
+        if (!d) return null;
+        for (var i = 0; i < state.customers.length; i++) {
+          if (digits(state.customers[i].phone) === d) return state.customers[i];
+        }
+        return null;
+      }
+      function lastActivity(c) { return c.lastVisit || c.createdAt || 0; }
+      function isAway(c) { return daysSince(lastActivity(c)) >= 30; }
+      function isReady(c) { return c.balance >= state.store.stampsNeeded; }
+      function totalSpent(cid) {
+        var t = 0;
+        state.movements.forEach(function (m) { if (m.cid === cid && m.amount) t += m.amount; });
+        return t;
+      }
+      var toastTimer = null;
+      function toast(msg) {
+        var t = el("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2600);
+      }
+      function addMovement(cid, type, label, delta, amount) {
+        state.movements.unshift({
+          id: uid(), cid: cid, type: type, label: label,
+          delta: delta || 0, amount: amount || null,
+          ts: Date.now(), undone: false
+        });
+      }
+      function fillMsg(tpl, c) {
+        return tpl.replace(/\{nome\}/g, c ? c.name.split(" ")[0] : "").replace(/\{loja\}/g, state.store.name);
+      }
+
+      /* ================= Perfil / navegação ================= */
+      var profile = null;
+      var currentTab = "balcao";
+
+      function showChooser() {
+        profile = null;
+        el("app").classList.add("hidden");
+        el("chooser").classList.remove("hidden");
+        document.body.classList.add("no-tabs");
+        window.scrollTo(0, 0);
+      }
+      function enterProfile(p) {
+        profile = p;
+        try { localStorage.setItem(LS_PROFILE, p); } catch (e) {}
+        el("chooser").classList.add("hidden");
+        el("app").classList.remove("hidden");
+        el("hdrProfile").textContent = p === "lojista" ? "Lojista" : "Cliente";
+        el("hdrStoreName").textContent = state.store.name;
+        var isMerchant = p === "lojista";
+        el("tabbar").style.display = isMerchant ? "" : "none";
+        document.body.classList.toggle("no-tabs", !isMerchant);
+        showTab(isMerchant ? "balcao" : "cartao");
+        if (!isMerchant) {
+          var savedPhone = "";
+          try { savedPhone = localStorage.getItem(LS_PHONE) || ""; } catch (e) {}
+          if (savedPhone) { el("lookupPhone").value = savedPhone; renderMyCard(savedPhone); }
+        }
+      }
+      function showTab(tab) {
+        currentTab = tab;
+        ["balcao", "clientes", "campanhas", "cartao", "loja"].forEach(function (t) {
+          el("tab-" + t).classList.toggle("active", t === tab);
+        });
+        var btns = el("tabbar").querySelectorAll("button[data-tab]");
+        btns.forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-tab") === tab); });
+        window.scrollTo(0, 0);
+        if (tab === "balcao") renderBalcao();
+        if (tab === "clientes") renderClientes();
+        if (tab === "campanhas") renderCampanhas();
+        if (tab === "loja") renderLoja();
+      }
+
+      el("chooseMerchant").addEventListener("click", function () { enterProfile("lojista"); });
+      el("chooseCustomer").addEventListener("click", function () { enterProfile("cliente"); });
+      el("switchProfile").addEventListener("click", function () {
+        try { localStorage.removeItem(LS_PROFILE); } catch (e) {}
+        showChooser();
+      });
+      el("tabbar").addEventListener("click", function (e) {
+        var b = e.target.closest("button[data-tab]");
+        if (b) showTab(b.getAttribute("data-tab"));
+      });
+
+      /* ================= Componentes ================= */
+      var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg>';
+      var GIFT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><rect x="3.5" y="8" width="17" height="4"/><path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8M12 8v13M12 8s-4.5.2-4.5-2.3C7.5 3.6 10.6 3.4 12 8Zm0 0s4.5.2 4.5-2.3C16.5 3.6 13.4 3.4 12 8Z"/></svg>';
+
+      function stampGridHTML(balance, needed) {
+        var html = '<div class="stamp-grid">';
+        for (var i = 0; i < needed; i++) {
+          if (i < balance) html += '<span class="stamp on">' + CHECK_SVG + "</span>";
+          else if (i === needed - 1) html += '<span class="stamp reward">' + GIFT_SVG + "</span>";
+          else html += '<span class="stamp">' + (i + 1) + "</span>";
+        }
+        if (balance > needed) html += '<span class="stamp on" title="Saldo extra">+' + (balance - needed) + "</span>";
+        return html + "</div>";
+      }
+      function progressText(c) {
+        var needed = state.store.stampsNeeded;
+        if (c.balance >= needed) return "Prêmio liberado: <b>" + esc(state.store.rewardName) + "</b>";
+        var faltam = needed - c.balance;
+        return "Faltam <b>" + faltam + " " + unitPlural(faltam) + "</b> para você ganhar <b>" + esc(state.store.rewardName) + "</b>";
+      }
+      function clientRowHTML(c, selectedId) {
+        var badges = "";
+        if (isReady(c)) badges = '<span class="pill ready">Prêmio pronto</span>';
+        else if (isAway(c)) badges = '<span class="pill away">Sumido</span>';
+        else badges = '<span class="pill">' + c.balance + " " + unitPlural(c.balance) + "</span>";
+        return '<button type="button" class="client-row' + (c.id === selectedId ? " selected" : "") + '" data-cid="' + c.id + '">' +
+          '<span class="avatar">' + esc(initials(c.name)) + "</span>" +
+          '<span class="info"><strong>' + esc(c.name) + "</strong><span>" + esc(fmtPhone(c.phone)) +
+          " · última visita " + fmtDate(lastActivity(c)) + "</span></span>" + badges + "</button>";
+      }
+      function movListHTML(list) {
+        if (!list.length) return '<p class="muted small" style="padding:10px 2px">Nenhuma movimentação ainda.</p>';
+        return '<div class="mov-list">' + list.map(function (m) {
+          var c = customerById(m.cid);
+          var cls = m.type === "campanha" ? "camp" : (m.delta < 0 ? "neg" : "");
+          var delta = "";
+          if (m.delta > 0) delta = '<span class="delta pos">+' + m.delta + "</span>";
+          else if (m.delta < 0) delta = '<span class="delta neg">' + m.delta + "</span>";
+          return '<div class="mov ' + cls + (m.undone ? " undone" : "") + '"><span class="dot"></span>' +
+            '<span class="body"><strong>' + esc(m.label) + "</strong><span>" +
+            (c ? esc(c.name) + " · " : "") + fmtDateTime(m.ts) + "</span></span>" + delta + "</div>";
+        }).join("") + "</div>";
+      }
+      function pagerHTML(shown, total, prefix) {
+        if (total <= 5 && shown >= total) return '<span class="count">Mostrando ' + total + " de " + total + "</span>";
+        var html = '<span class="count">Mostrando ' + Math.min(shown, total) + " de " + total + "</span>";
+        if (shown < total) html += '<button class="btn soft sm" type="button" data-pager="' + prefix + ':more">Ver Mais</button>';
+        if (shown > 5) html += '<button class="btn ghost sm" type="button" data-pager="' + prefix + ':less">Ver Menos</button>';
+        return html;
+      }
+
+      /* ================= BALCÃO ================= */
+      var balcaoSel = null;
+      var balcaoMovShown = 5;
+
+      function renderBalcao() {
+        renderBalcaoDetail();
+        renderQuemList();
+        renderBalcaoMovs();
+      }
+      function renderBalcaoDetail() {
+        var box = el("balcaoDetail");
+        var c = balcaoSel ? customerById(balcaoSel) : null;
+        if (!c) { box.innerHTML = ""; return; }
+        var needed = state.store.stampsNeeded;
+        var canRedeem = c.balance >= needed;
+        var action = "";
+        if (state.store.ruleType === "selos") {
+          action = '<button class="btn" type="button" data-act="stamp">+ Carimbar 1 selo</button>';
+        } else {
+          action = '<div style="display:flex;gap:8px;flex:1">' +
+            '<input id="spendValue" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Valor da compra (R$)" style="flex:1;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;min-height:46px" />' +
+            '<button class="btn" type="button" data-act="points">Lançar</button></div>';
+        }
+        box.innerHTML =
+          '<div class="card">' +
+            '<div style="display:flex;gap:12px;align-items:center">' +
+              '<span class="avatar" style="width:48px;height:48px;font-size:1.1rem">' + esc(initials(c.name)) + "</span>" +
+              '<div style="flex:1;min-width:0"><strong style="font-size:1.08rem">' + esc(c.name) + "</strong>" +
+              '<div class="muted small">' + esc(fmtPhone(c.phone)) + " · última visita " + fmtDate(lastActivity(c)) + "</div></div>" +
+              '<button class="btn ghost sm" type="button" data-act="close">Fechar</button>' +
+            "</div>" +
+            stampGridHTML(c.balance, needed) +
+            '<p class="progress-line">' + progressText(c) + "</p>" +
+            '<p class="muted small">Saldo: ' + c.balance + " " + unitPlural(c.balance) + "</p>" +
+            '<div class="btn-row" style="margin-top:12px">' + action + "</div>" +
+            '<div class="btn-row" style="margin-top:10px">' +
+              '<button class="btn accent" type="button" data-act="redeem"' + (canRedeem ? "" : " disabled") + ">Resgatar prêmio</button>" +
+              '<button class="btn ghost" type="button" data-act="undo">Desfazer última ação</button>' +
+            "</div>" +
+          "</div>";
+      }
+      function renderQuemList() {
+        var q = digits(el("balcaoSearch").value || "") || (el("balcaoSearch").value || "").toLowerCase();
+        var list = state.customers.filter(function (c) {
+          if (!q) return true;
+          return c.name.toLowerCase().indexOf(q) >= 0 || digits(c.phone).indexOf(q) >= 0;
+        });
+        list.sort(function (a, b) { return lastActivity(b) - lastActivity(a); });
+        if (!state.customers.length) {
+          el("quemList").innerHTML = '<div class="empty"><strong>Nenhum cliente cadastrado ainda</strong>Cadastre o primeiro cliente no formulário abaixo e comece a carimbar.</div>';
+          return;
+        }
+        if (!list.length) {
+          el("quemList").innerHTML = '<div class="empty"><strong>Ninguém encontrado</strong>Tente outro nome ou número — ou cadastre abaixo.</div>';
+          return;
+        }
+        el("quemList").innerHTML = '<div class="row-list">' + list.map(function (c) { return clientRowHTML(c, balcaoSel); }).join("") + "</div>";
+      }
+      function renderBalcaoMovs() {
+        var list = state.movements.slice(0, balcaoMovShown);
+        el("balcaoMovs").innerHTML = movListHTML(list);
+        el("balcaoMovPager").innerHTML = pagerHTML(balcaoMovShown, state.movements.length, "balcao");
+      }
+
+      el("balcaoSearch").addEventListener("input", renderQuemList);
+      el("quemList").addEventListener("click", function (e) {
+        var row = e.target.closest("[data-cid]");
+        if (!row) return;
+        var id = row.getAttribute("data-cid");
+        balcaoSel = (balcaoSel === id) ? null : id; /* 2º clique no mesmo cliente fecha o card */
+        renderBalcaoDetail();
+        renderQuemList();
+        if (balcaoSel) window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      el("balcaoDetail").addEventListener("click", function (e) {
+        var b = e.target.closest("[data-act]");
+        if (!b || b.disabled) return;
+        var c = customerById(balcaoSel);
+        if (!c) return;
+        var act = b.getAttribute("data-act");
+        if (act === "close") { balcaoSel = null; renderBalcaoDetail(); renderQuemList(); return; }
+        if (act === "stamp") {
+          c.balance += 1; c.lastVisit = Date.now();
+          addMovement(c.id, "selo", "Selo por visita", 1, null);
+          toast("Selo carimbado para " + c.name.split(" ")[0] + "!");
+        }
+        if (act === "points") {
+          var v = parseFloat((el("spendValue").value || "").replace(",", "."));
+          if (!v || v <= 0) { toast("Digite o valor da compra."); return; }
+          var pts = Math.floor(v / state.store.amountPerPoint);
+          if (pts < 1) { toast("Valor abaixo de R$ " + state.store.amountPerPoint + " — nenhum ponto gerado."); return; }
+          c.balance += pts; c.lastVisit = Date.now();
+          addMovement(c.id, "pontos", "Compra de R$ " + v.toFixed(2).replace(".", ","), pts, v);
+          toast(pts + " " + unitPlural(pts) + " para " + c.name.split(" ")[0] + "!");
+        }
+        if (act === "redeem") {
+          var needed = state.store.stampsNeeded;
+          if (c.balance < needed) return;
+          c.balance -= needed; c.lastVisit = Date.now();
+          addMovement(c.id, "resgate", "Prêmio resgatado: " + state.store.rewardName, -needed, null);
+          toast("Prêmio entregue: " + state.store.rewardName);
+        }
+        if (act === "undo") {
+          var m = null;
+          for (var i = 0; i < state.movements.length; i++) {
+            var mm = state.movements[i];
+            if (mm.cid === c.id && !mm.undone && mm.delta !== 0 && mm.type !== "estorno") { m = mm; break; }
+          }
+          if (!m) { toast("Nada para desfazer."); return; }
+          m.undone = true;
+          c.balance -= m.delta;
+          if (c.balance < 0) c.balance = 0;
+          addMovement(c.id, "estorno", "Estorno: " + m.label, -m.delta, null);
+          toast("Ação desfeita.");
+        }
+        save();
+        renderBalcao();
+      });
+      el("balcaoMovPager").addEventListener("click", function (e) {
+        var b = e.target.closest("[data-pager]");
+        if (!b) return;
+        balcaoMovShown = b.getAttribute("data-pager").split(":")[1] === "more" ? balcaoMovShown + 5 : 5;
+        renderBalcaoMovs();
+      });
+      el("quickAddForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var name = el("qaName").value.trim();
+        var phone = el("qaPhone").value.trim();
+        if (!name || !phone) return;
+        if (findByPhone(phone)) { toast("Já existe um cliente com esse celular."); return; }
+        var c = { id: uid(), name: name, phone: phone, birthday: "", balance: 0, createdAt: Date.now(), lastVisit: null };
+        state.customers.push(c);
+        addMovement(c.id, "cadastro", "Cliente cadastrado", 0, null);
+        save();
+        el("quickAddForm").reset();
+        balcaoSel = c.id;
+        renderBalcao();
+        toast("Cliente cadastrado!");
+      });
+
+      /* ================= CLIENTES ================= */
+      var clientesView = { visible: null, base: 5, filter: "todos", search: "" };
+      var clientesDetailId = null;
+      var clientesMovShown = 5;
+      var detailMovShown = 5;
+      var wipeArm = {};
+
+      function filteredClients() {
+        var q = clientesView.search;
+        return state.customers.filter(function (c) {
+          if (clientesView.filter === "sumidos" && !isAway(c)) return false;
+          if (clientesView.filter === "premio" && !isReady(c)) return false;
+          if (clientesView.filter === "aniversario") {
+            var d = daysUntilBirthday(c.birthday);
+            if (d === null || d > 7) return false;
+          }
+          if (q) {
+            var qd = digits(q);
+            var matchName = c.name.toLowerCase().indexOf(q.toLowerCase()) >= 0;
+            var matchPhone = qd && digits(c.phone).indexOf(qd) >= 0;
+            if (!matchName && !matchPhone) return false;
+          }
+          return true;
+        }).sort(function (a, b) { return a.name.localeCompare(b.name, "pt-BR"); });
+      }
+      function computeFitCount() {
+        var list = el("clientList");
+        if (!list) return 5;
+        var first = list.querySelector(".client-row");
+        var rowH = first ? first.offsetHeight + 8 : 66;
+        var rect = list.getBoundingClientRect();
+        /* posição da lista no documento (independe da rolagem atual) */
+        var docTop = rect.top + window.scrollY;
+        /* do topo da lista até o fim da janela, descontando paginação + barra de abas */
+        var avail = window.innerHeight - docTop - 150;
+        return Math.max(3, Math.floor(avail / rowH));
+      }
+      function renderClientes() {
+        renderClientList();
+        renderClientDetail();
+        renderClientesMovs();
+      }
+      function renderClientList() {
+        var list = filteredClients();
+        var box = el("clientList");
+        if (!state.customers.length) {
+          box.innerHTML = '<div class="empty"><strong>Nenhum cliente cadastrado ainda</strong>Use o formulário no fim desta aba ou cadastre pelo Balcão.</div>';
+          el("clientPager").innerHTML = "";
+          return;
+        }
+        if (!list.length) {
+          box.innerHTML = '<div class="empty"><strong>Nenhum cliente neste filtro</strong>Tente outra busca ou filtro.</div>';
+          el("clientPager").innerHTML = "";
+          return;
+        }
+        if (clientesView.visible === null) {
+          box.innerHTML = '<div class="row-list">' + list.slice(0, 12).map(function (c) { return clientRowHTML(c, clientesDetailId); }).join("") + "</div>";
+          clientesView.base = Math.min(computeFitCount(), list.length);
+          clientesView.visible = clientesView.base;
+          lastFitHeight = window.innerHeight;
+        }
+        var shown = Math.min(clientesView.visible, list.length);
+        box.innerHTML = '<div class="row-list">' + list.slice(0, shown).map(function (c) { return clientRowHTML(c, clientesDetailId); }).join("") + "</div>";
+        var html = '<span class="count">Mostrando ' + shown + " de " + list.length + " clientes</span>";
+        if (shown < list.length) html += '<button class="btn soft sm" type="button" id="clMore">Ver Mais</button>';
+        if (shown > clientesView.base) html += '<button class="btn ghost sm" type="button" id="clLess">Ver Menos</button>';
+        el("clientPager").innerHTML = html;
+        var more = el("clMore"), less = el("clLess");
+        if (more) more.addEventListener("click", function () { clientesView.visible += 5; renderClientList(); });
+        if (less) less.addEventListener("click", function () {
+          clientesView.visible = Math.max(clientesView.base, clientesView.visible - 5);
+          renderClientList();
+        });
+      }
+      function renderClientDetail() {
+        var box = el("clientDetail");
+        var c = clientesDetailId ? customerById(clientesDetailId) : null;
+        if (!c) { box.innerHTML = ""; return; }
+        var movs = state.movements.filter(function (m) { return m.cid === c.id; });
+        var spent = totalSpent(c.id);
+        var bday = fmtBday(c.birthday);
+        var waMsg = "Oi, " + c.name.split(" ")[0] + "! Aqui é da " + state.store.name + ". ";
+        waMsg += c.balance >= state.store.stampsNeeded
+          ? "Seu prêmio já está liberado: " + state.store.rewardName + ". Passa aqui para resgatar!"
+          : "Você já tem " + c.balance + " " + unitPlural(c.balance) + " no seu cartão fidelidade. Faltam " +
+            (state.store.stampsNeeded - c.balance) + " para ganhar " + state.store.rewardName + ". Te esperamos!";
+        box.innerHTML =
+          '<div class="card">' +
+            '<div style="display:flex;gap:12px;align-items:center">' +
+              '<span class="avatar" style="width:48px;height:48px;font-size:1.1rem">' + esc(initials(c.name)) + "</span>" +
+              '<div style="flex:1;min-width:0"><strong style="font-size:1.08rem">' + esc(c.name) + "</strong>" +
+              '<div class="muted small">' + esc(fmtPhone(c.phone)) + (bday ? " · aniversário " + bday : "") + "</div></div>" +
+              '<button class="btn ghost sm" type="button" id="cdClose">Fechar</button>' +
+            "</div>" +
+            stampGridHTML(c.balance, state.store.stampsNeeded) +
+            '<p class="progress-line">' + progressText(c) + "</p>" +
+            '<p class="muted small">Cliente desde ' + fmtDate(c.createdAt) + " · última visita " + fmtDate(lastActivity(c)) +
+            (spent > 0 ? " · total em compras R$ " + spent.toFixed(2).replace(".", ",") : "") + "</p>" +
+            '<div class="btn-row" style="margin-top:12px">' +
+              '<a class="btn wa" target="_blank" rel="noopener" href="' + waLink(c.phone, waMsg) + '">Chamar no WhatsApp</a>' +
+              '<button class="btn danger" type="button" id="cdDelete">' + (wipeArm[c.id] ? "Confirmar exclusão?" : "Excluir cliente") + "</button>" +
+            "</div>" +
+            '<div class="divider"></div>' +
+            '<h4 style="margin:0 0 4px;font-size:.95rem">Movimentações de ' + esc(c.name.split(" ")[0]) + "</h4>" +
+            movListHTML(movs.slice(0, detailMovShown)) +
+            '<div class="pager">' + pagerHTML(detailMovShown, movs.length, "detail") + "</div>" +
+          "</div>";
+        el("cdClose").addEventListener("click", function () {
+          clientesDetailId = null; detailMovShown = 5; renderClientList(); renderClientDetail();
+        });
+        el("cdDelete").addEventListener("click", function () {
+          if (!wipeArm[c.id]) { wipeArm[c.id] = true; renderClientDetail(); return; }
+          state.customers = state.customers.filter(function (x) { return x.id !== c.id; });
+          state.movements = state.movements.filter(function (x) { return x.cid !== c.id; });
+          if (balcaoSel === c.id) balcaoSel = null;
+          clientesDetailId = null; detailMovShown = 5;
+          save(); renderClientes();
+          toast("Cliente excluído.");
+        });
+        box.querySelector(".pager").addEventListener("click", function (e) {
+          var b = e.target.closest("[data-pager]");
+          if (!b) return;
+          detailMovShown = b.getAttribute("data-pager").split(":")[1] === "more" ? detailMovShown + 5 : 5;
+          renderClientDetail();
+        });
+      }
+      function renderClientesMovs() {
+        el("clientesMovs").innerHTML = movListHTML(state.movements.slice(0, clientesMovShown));
+        el("clientesMovPager").innerHTML = pagerHTML(clientesMovShown, state.movements.length, "clientes");
+      }
+      el("clientSearch").addEventListener("input", function () {
+        clientesView.search = el("clientSearch").value;
+        clientesView.visible = null;
+        renderClientList();
+      });
+      el("clientFilters").addEventListener("click", function (e) {
+        var b = e.target.closest("[data-filter]");
+        if (!b) return;
+        clientesView.filter = b.getAttribute("data-filter");
+        clientesView.visible = null;
+        el("clientFilters").querySelectorAll(".chip").forEach(function (ch) {
+          ch.classList.toggle("on", ch === b);
+        });
+        renderClientList();
+      });
+      el("clientList").addEventListener("click", function (e) {
+        var row = e.target.closest("[data-cid]");
+        if (!row) return;
+        clientesDetailId = row.getAttribute("data-cid");
+        detailMovShown = 5;
+        renderClientList();
+        renderClientDetail();
+        el("clientDetail").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      el("clientesMovPager").addEventListener("click", function (e) {
+        var b = e.target.closest("[data-pager]");
+        if (!b) return;
+        clientesMovShown = b.getAttribute("data-pager").split(":")[1] === "more" ? clientesMovShown + 5 : 5;
+        renderClientesMovs();
+      });
+      el("addClientForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var name = el("acName").value.trim();
+        var phone = el("acPhone").value.trim();
+        if (!name || !phone) return;
+        if (findByPhone(phone)) { toast("Já existe um cliente com esse celular."); return; }
+        var c = {
+          id: uid(), name: name, phone: phone,
+          birthday: el("acBday").value || "", balance: 0,
+          createdAt: Date.now(), lastVisit: null
+        };
+        state.customers.push(c);
+        addMovement(c.id, "cadastro", "Cliente cadastrado", 0, null);
+        save();
+        el("addClientForm").reset();
+        clientesView.visible = null;
+        clientesView.filter = "todos";
+        el("clientFilters").querySelectorAll(".chip").forEach(function (ch) {
+          ch.classList.toggle("on", ch.getAttribute("data-filter") === "todos");
+        });
+        renderClientes();
+        toast("Cliente cadastrado!");
+      });
+      var fitBusy = false, fitTimer = null, lastFitHeight = 0;
+      window.addEventListener("resize", function () {
+        if (fitBusy) return;
+        clearTimeout(fitTimer);
+        fitTimer = setTimeout(function () {
+          if (currentTab !== "clientes" || clientesView.visible === null) return;
+          if (Math.abs(window.innerHeight - lastFitHeight) < 40) return;
+          lastFitHeight = window.innerHeight;
+          fitBusy = true;
+          try {
+            var list = filteredClients();
+            var nb = Math.min(computeFitCount(), Math.max(list.length, 1));
+            if (nb !== clientesView.base) {
+              clientesView.base = nb;
+              if (clientesView.visible < nb) clientesView.visible = nb;
+              renderClientList();
+            }
+          } finally { fitBusy = false; }
+        }, 200);
+      });
+
+      /* ================= CAMPANHAS ================= */
+      var campMsgs = {
+        sumidos: "Oi, {nome}! Aqui é da {loja}. Estamos com saudades! Passe aqui essa semana e ganhe selo em dobro no seu cartão fidelidade.",
+        aniversario: "Oi, {nome}! A {loja} te deseja um feliz aniversário! Na semana do seu aniversário, seu presente é: " ,
+        relampago: "Oi, {nome}! Cupom relâmpago da {loja}: só nesta terça à tarde, mostre esta mensagem e ganhe um selo extra no seu cartão fidelidade."
+      };
+      campMsgs.aniversario += state.store.rewardName + " esperando por você. Aproveite!";
+
+      function campaignSegments() {
+        var away = state.customers.filter(isAway);
+        var bday = state.customers.filter(function (c) {
+          var d = daysUntilBirthday(c.birthday);
+          return d !== null && d <= 7;
+        });
+        return [
+          {
+            key: "sumidos", title: "Resgate de sumidos",
+            desc: "Clientes sem visita há 30 dias ou mais. Uma mensagem carinhosa traz de volta quem sumiu.",
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/><path d="M8.5 11h5"/></svg>',
+            list: away,
+            info: function (c) { return "sem visita há " + daysSince(lastActivity(c)) + " dias"; }
+          },
+          {
+            key: "aniversario", title: "Aniversários da semana",
+            desc: "Quem faz aniversário nos próximos 7 dias recebe um cupom de presente.",
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16M5 21v-6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6"/><path d="M12 9V6M12 6a1.8 1.8 0 1 0-1.8-1.8M12 6a1.8 1.8 0 1 1 1.8-1.8"/><path d="M5 17.5h14"/></svg>',
+            list: bday,
+            info: function (c) {
+              var d = daysUntilBirthday(c.birthday);
+              return d === 0 ? "faz aniversário hoje!" : "aniversário em " + d + (d === 1 ? " dia" : " dias") + " (" + fmtBday(c.birthday) + ")";
+            }
+          },
+          {
+            key: "relampago", title: "Cupom relâmpago",
+            desc: "Para movimentar os horários parados: envie para todos os clientes um cupom válido por pouco tempo.",
+            icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/></svg>',
+            list: state.customers.slice(),
+            info: function (c) { return c.balance + " " + unitPlural(c.balance) + " no cartão"; }
+          }
+        ];
+      }
+      function renderCampanhas() {
+        var box = el("campaignList");
+        if (!state.customers.length) {
+          box.innerHTML = '<div class="empty"><strong>Nenhum cliente cadastrado ainda</strong>As campanhas aparecem aqui assim que você tiver clientes para chamar de volta.</div>';
+          return;
+        }
+        box.innerHTML = campaignSegments().map(function (seg) {
+          var rows = seg.list.length
+            ? '<div class="camp-list">' + seg.list.map(function (c) {
+                return '<div class="camp-row"><span class="avatar">' + esc(initials(c.name)) + '</span>' +
+                  '<span class="info"><strong>' + esc(c.name) + "</strong><span>" + esc(seg.info(c)) + "</span></span>" +
+                  '<a class="btn wa sm" target="_blank" rel="noopener" data-camp="' + seg.key + '" data-cid="' + c.id +
+                  '" href="' + waLink(c.phone, fillMsg(campMsgs[seg.key], c)) + '">WhatsApp</a></div>';
+              }).join("") + "</div>"
+            : '<p class="muted small" style="margin-top:10px">Ninguém neste segmento agora.</p>';
+          return '<div class="card"><div class="camp-head"><span class="ic">' + seg.icon + "</span>" +
+            '<div><h3 class="sec-title" style="font-size:.98rem">' + seg.title + '</h3>' +
+            '<p class="sec-sub">' + seg.desc + "</p></div></div>" +
+            '<div class="field" style="margin-top:12px"><label>Mensagem (use {nome} e {loja})</label>' +
+            '<textarea data-msg="' + seg.key + '">' + esc(campMsgs[seg.key]) + "</textarea></div>" +
+            rows + "</div>";
+        }).join("");
+      }
+      el("campaignList").addEventListener("input", function (e) {
+        var t = e.target.closest("[data-msg]");
+        if (!t) return;
+        campMsgs[t.getAttribute("data-msg")] = t.value;
+        var key = t.getAttribute("data-msg");
+        campaignSegments();
+        /* atualiza os links da campanha editada sem perder o foco do textarea */
+        var card = t.closest(".card");
+        if (!card) return;
+        var seg = null;
+        campaignSegments().forEach(function (s) { if (s.key === key) seg = s; });
+        if (!seg) return;
+        card.querySelectorAll("[data-camp]").forEach(function (a) {
+          var c = customerById(a.getAttribute("data-cid"));
+          if (c) a.setAttribute("href", waLink(c.phone, fillMsg(t.value, c)));
+        });
+      });
+      el("campaignList").addEventListener("click", function (e) {
+        var a = e.target.closest("[data-camp]");
+        if (!a) return;
+        var c = customerById(a.getAttribute("data-cid"));
+        if (!c) return;
+        var titles = { sumidos: "Campanha: resgate de sumidos", aniversario: "Campanha: aniversário", relampago: "Campanha: cupom relâmpago" };
+        addMovement(c.id, "campanha", titles[a.getAttribute("data-camp")] || "Campanha enviada", 0, null);
+        save();
+        toast("Abrindo o WhatsApp de " + c.name.split(" ")[0] + "…");
+      });
+
+      /* ================= MEU CARTÃO ================= */
+      function renderMyCard(phone) {
+        var box = el("myCard");
+        var c = findByPhone(phone);
+        if (!c) {
+          box.innerHTML = '<div class="empty"><strong>Cartão não encontrado</strong>Não achamos nenhum cartão com esse número. Confira o número digitado ou peça seu cadastro no balcão da loja.</div>';
+          return;
+        }
+        try { localStorage.setItem(LS_PHONE, phone); } catch (e) {}
+        var needed = state.store.stampsNeeded;
+        var msg, sub;
+        if (c.balance >= needed) {
+          msg = "Seu prêmio está liberado: " + state.store.rewardName + "!";
+          sub = "Mostre esta tela no balcão para resgatar.";
+        } else {
+          var faltam = needed - c.balance;
+          msg = "Faltam " + faltam + " " + unitPlural(faltam) + " para você ganhar " + state.store.rewardName + "!";
+          sub = "Você já juntou " + c.balance + " de " + needed + " " + unitPlural(needed) + ".";
+        }
+        box.innerHTML =
+          '<div class="loyalty-card">' +
+            '<div class="lc-top"><div><div class="lc-store">' + esc(state.store.name) + '</div>' +
+            '<div class="lc-name">Cartão de ' + esc(c.name) + "</div></div>" +
+            '<span aria-hidden="true">' + GIFT_SVG.replace('style="width:16px;height:16px"', 'style="width:26px;height:26px"') + "</span></div>" +
+            stampGridHTML(c.balance, needed) +
+            '<p class="lc-msg">' + esc(msg) + '</p><p class="lc-sub">' + esc(sub) + "</p>" +
+          "</div>";
+      }
+      el("lookupForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        renderMyCard(el("lookupPhone").value.trim());
+      });
+
+      /* ================= LOJA ================= */
+      function renderLoja() {
+        el("hdrStoreName").textContent = state.store.name;
+        el("stName").value = state.store.name;
+        el("stRule").value = state.store.ruleType;
+        el("stAmount").value = state.store.amountPerPoint;
+        el("stNeeded").value = state.store.stampsNeeded;
+        el("stReward").value = state.store.rewardName;
+        el("stUrl").value = state.store.publicUrl || "";
+        syncRuleFields();
+        var n = state.customers.length;
+        el("planUsage").innerHTML = "Você está no <strong>teste gratuito</strong>: " + n + " de 50 clientes cadastrados" +
+          (n >= 50 ? " — limite do teste atingido, escolha um plano para continuar crescendo." : " (ou 30 dias, sem cartão de crédito).");
+        var qr = el("qrArea");
+        if (state.store.publicUrl && typeof QRCode !== "undefined") {
+          qr.innerHTML = '<div class="qr-box"><div id="qrCanvas"></div></div>' +
+            '<p class="small muted" style="text-align:center;margin-top:8px">' + esc(state.store.publicUrl) + "</p>";
+          new QRCode(el("qrCanvas"), { text: state.store.publicUrl, width: 168, height: 168, correctLevel: QRCode.CorrectLevel.M });
+        } else if (state.store.publicUrl) {
+          qr.innerHTML = '<p class="small muted" style="margin-top:8px">QR Code indisponível no momento. Compartilhe o link: ' + esc(state.store.publicUrl) + "</p>";
+        } else {
+          qr.innerHTML = '<p class="small muted" style="margin-top:8px">Preencha a “URL pública do seu cartão” nas configurações acima e salve para gerar o QR Code.</p>';
+        }
+      }
+      function syncRuleFields() {
+        var pontos = el("stRule").value === "pontos";
+        el("stAmountWrap").style.display = pontos ? "" : "none";
+        el("stNeededLabel").textContent = pontos ? "Pontos para o prêmio" : "Selos para o prêmio";
+      }
+      el("stRule").addEventListener("change", syncRuleFields);
+      el("storeForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        state.store.name = el("stName").value.trim() || "Minha Loja";
+        state.store.ruleType = el("stRule").value;
+        state.store.amountPerPoint = Math.max(1, parseInt(el("stAmount").value, 10) || 20);
+        state.store.stampsNeeded = Math.min(30, Math.max(1, parseInt(el("stNeeded").value, 10) || 10));
+        state.store.rewardName = el("stReward").value.trim() || "um prêmio";
+        state.store.publicUrl = el("stUrl").value.trim();
+        save();
+        renderLoja();
+        toast("Configurações salvas!");
+      });
+      el("exportBtn").addEventListener("click", function () {
+        var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "cartao-fidelidade-dados.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+      });
+      var wipeAllArmed = false;
+      el("wipeBtn").addEventListener("click", function () {
+        if (!wipeAllArmed) {
+          wipeAllArmed = true;
+          el("wipeBtn").textContent = "Tem certeza? Clique de novo para apagar tudo";
+          setTimeout(function () { wipeAllArmed = false; el("wipeBtn").textContent = "Apagar todos os dados"; }, 4000);
+          return;
+        }
+        state = defaultState();
+        balcaoSel = null; clientesDetailId = null; clientesView.visible = null;
+        save();
+        renderLoja();
+        toast("Todos os dados foram apagados.");
+      });
+
+      /* ================= Início ================= */
+      (function init() {
+        var saved = null;
+        try { saved = localStorage.getItem(LS_PROFILE); } catch (e) {}
+        if (saved === "lojista" || saved === "cliente") enterProfile(saved);
+        else showChooser();
+      })();
+    </script>
+  </body>
+</html>
